@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.ARFoundation;
@@ -7,8 +8,11 @@ using UnityEngine.XR.ARSubsystems;
 public class SelectWall : MonoBehaviour
 {
     public GameObject PortalPrefab;
+    public GameObject racetrackPre;
     ARRaycastManager RM;
     ARPlaneManager APM;
+    public Vector3 RacetrackOffset;
+    bool HasRacetrack = false;
     List<ARPlane> PortalWalls = new List<ARPlane>();
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -70,10 +74,21 @@ public class SelectWall : MonoBehaviour
     }
     public void OnButtonPress()
     {
-        CreatePortal(GetWall());
+        ARPlane wall = GetWall();
+        CreatePortal(wall);
+        CreateRacetrack(wall);
     }
-    void CreateRacetrack()
+    void CreateRacetrack(ARPlane wall)
     {
-        
+        if (HasRacetrack)
+        {
+            return;
+        }
+
+        Vector3 offset = Quaternion.FromToRotation(Vector3.forward ,wall.normal) * RacetrackOffset;
+        Vector3 NewPos = wall.transform.position + offset;
+        GameObject r = Instantiate(racetrackPre);
+        r.transform.position = NewPos;
+
     }
 }
